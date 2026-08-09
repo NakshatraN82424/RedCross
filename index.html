@@ -4560,7 +4560,22 @@ const hasPresident = currentSchool.officers.some(
     officer => officer.role === "President"
 );
 
-if(!hasPresident){
+if(!hasPresident && currentRole !== "President"){
+
+    alert(
+        "A President must be added before any other officers can be added."
+    );
+
+    document.getElementById("officerName").value = "";
+    document.getElementById("officerEmail").value = "";
+
+    closeOfficerPopup();
+
+    return;
+
+}
+
+if(!hasPresident && currentRole === "President"){
 
     currentSchool.officers.push(officer);
 
@@ -4754,6 +4769,26 @@ if(!emailPattern.test(email)){
     alert("Please enter a valid email address.");
 
     return;
+
+}
+
+const hasPresident = currentSchool.officers.some(
+    officer => officer.role === "President"
+);
+
+if(!hasPresident){
+
+    alert(
+        "A President must be added before members can join the club."
+    );
+
+    closeMemberPopup();
+
+    document.getElementById("memberName").value = "";
+    document.getElementById("memberEmail").value = "";
+
+    return;
+
 
 }
 
@@ -5083,7 +5118,7 @@ actionButtons += `
 
     <button
         class="pin-btn"
-        onclick="togglePin(${ann.id})"
+        onclick="pinAnnouncement(${ann.id})"
     >
         ${ann.pinned ? "Unpin" : "Pin"}
     </button>
