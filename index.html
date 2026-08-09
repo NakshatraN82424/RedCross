@@ -5076,59 +5076,57 @@ function renderAnnouncements() {
         // BUTTONS
         // =========================
 
-        let actionButtons = `
+let actionButtons = "";
 
-            <button
-                class="pin-btn"
-                onclick="pinAnnouncement(${ann.id})"
-            >
-                ${ann.pinned ? "Unpin" : "Pin"}
-            </button>
+// EVERYONE gets Pin
+actionButtons += `
 
-        `;
+    <button
+        class="pin-btn"
+        onclick="pinAnnouncement(${ann.id})"
+    >
+        ${ann.pinned ? "Unpin" : "Pin"}
+    </button>
 
+`;
 
-        // OFFICER-ONLY BUTTONS
-
-        if(officer){
-
-            actionButtons += `
-
-                <button
-                    class="edit-btn"
-                    onclick="editAnnouncement(${ann.id})"
-                >
-                    Edit
-                </button>
-
-                <button
-                    class="delete-btn"
-                    onclick="deleteAnnouncement(${ann.id})"
-                >
-                    Delete
-                </button>
-
-            `;
-
-
-            // LOCK BUTTON
-
-            if(!ann.locked){
+// OFFICERS ONLY get Delete/Edit/Lock
+if(officer){
 
     actionButtons += `
 
         <button
-            class="lock-btn"
-            onclick="toggleLock(${ann.id})"
+            class="delete-btn"
+            onclick="deleteAnnouncement(${ann.id})"
         >
-            🔒 Lock
+            Delete
         </button>
 
     `;
 
-}
+    if(!ann.locked){
 
-        }
+        actionButtons += `
+
+            <button
+                class="edit-btn"
+                onclick="editAnnouncement(${ann.id})"
+            >
+                Edit
+            </button>
+
+            <button
+                class="lock-btn"
+                onclick="toggleLock(${ann.id})"
+            >
+                🔒 Lock
+            </button>
+
+        `;
+
+    }
+
+}
 
 
         // =========================
@@ -5550,6 +5548,8 @@ ${
 
     document.getElementById("hoursTitle").innerText =
         "Volunteer Hours: " + currentMember.totalHours;
+
+        renderAnnouncements();
 
 }
 
