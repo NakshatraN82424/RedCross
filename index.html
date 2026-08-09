@@ -2461,6 +2461,31 @@ font-size:18px;
 
 }
 
+.lock-btn{
+
+    background:#cc0000;
+
+    color:white;
+
+}
+
+.lock-btn:hover{
+
+    background:#e00000;
+
+    transform:translateY(-2px);
+    cursor:pointer;
+
+}
+
+.lock-icon{
+
+margin-left:8px;
+
+font-size:18px;
+
+}
+
 /* ===========================
     NEW ANNOUNCEMENT
 =========================== */
@@ -3896,7 +3921,7 @@ id="announcementContainer"
 </div>
 
 <br>
-<div class="new-announcement">
+<div class="new-announcement" id="newAnnouncementBox">
 
 <h2>
 
@@ -4124,7 +4149,7 @@ const digits =
     }
 
   const schoolCode =
-  Math.floor(1000000 + Math.random() * 9000000);
+  Math.floor(100000 + Math.random() * 900000);
 
   // STORAGE
   schools.push({
@@ -4966,18 +4991,35 @@ renderAnnouncements();
 
 function renderAnnouncements() {
 
-    const container = document.getElementById("announcementContainer");
+    const container =
+        document.getElementById("announcementContainer");
+
     container.innerHTML = "";
 
-    const sorted = [...currentSchool.announcements].sort((a,b)=>{
+    const officer = isOfficer(currentMember);
 
-        if(a.pinned !== b.pinned){
-            return b.pinned - a.pinned;
-        }
 
-        return b.id - a.id;
+    // =========================
+    // SORT ANNOUNCEMENTS
+    // =========================
 
-    });
+    const sorted =
+        [...currentSchool.announcements].sort((a, b) => {
+
+            if(a.pinned !== b.pinned){
+
+                return b.pinned - a.pinned;
+
+            }
+
+            return b.id - a.id;
+
+        });
+
+
+    // =========================
+    // SEARCH
+    // =========================
 
     const search =
         document
@@ -4985,20 +5027,30 @@ function renderAnnouncements() {
             .value
             .toLowerCase();
 
-    const results = sorted.filter(ann =>
 
-        ann.text.toLowerCase().includes(search)
+    const results =
+        sorted.filter(ann =>
 
-        ||
+            ann.text.toLowerCase().includes(search)
 
-        ann.name.toLowerCase().includes(search)
+            ||
 
-    );
+            ann.name.toLowerCase().includes(search)
+
+        );
+
+
+    // =========================
+    // NO RESULTS
+    // =========================
 
     if(results.length === 0){
 
         container.innerHTML = `
-            <p class="no-results" style="color:white;margin-top:10px;">
+            <p
+                class="no-results"
+                style="color:white;margin-top:10px;"
+            >
                 No announcements found.
             </p>
         `;
@@ -5007,94 +5059,158 @@ function renderAnnouncements() {
 
     }
 
+
+    // =========================
+    // CREATE ANNOUNCEMENTS
+    // =========================
+
     results.forEach(ann => {
-    const div = document.createElement("div");
-    div.className = "announcement";
 
-    div.innerHTML = `
-      <div class="msg-row">
+        const div =
+            document.createElement("div");
 
-    <img src="${ann.picture || 'https://static.vecteezy.com/system/resources/previews/055/581/121/non_2x/default-profile-picture-icon-avatar-photo-placeholder-illustration-vector.jpg'}" class="profile">
+        div.className = "announcement";
 
-    <div class="msg-content">
 
-        <div class="msg-header">
+        // =========================
+        // BUTTONS
+        // =========================
 
-            <div>
+        let actionButtons = `
 
-                <div class="name">
+            <button
+                class="pin-btn"
+                onclick="pinAnnouncement(${ann.id})"
+            >
+                ${ann.pinned ? "Unpin" : "Pin"}
+            </button>
 
-                    ${ann.name}
+        `;
 
-                    ${ann.pinned ? '<span class="pin-icon">📌</span>' : ''}
 
-                    ${ann.locked ? '<span class="lock-icon">🔒 Locked</span>' : ''}
+        // OFFICER-ONLY BUTTONS
 
-                </div>
+        if(officer){
 
-                <div class="time">
+            actionButtons += `
 
-                    ${ann.time}
+                <button
+                    class="edit-btn"
+                    onclick="editAnnouncement(${ann.id})"
+                >
+                    Edit
+                </button>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteAnnouncement(${ann.id})"
+                >
+                    Delete
+                </button>
+
+            `;
+
+
+            // LOCK BUTTON
+
+            if(!ann.locked){
+
+    actionButtons += `
+
+        <button
+            class="lock-btn"
+            onclick="toggleLock(${ann.id})"
+        >
+            🔒 Lock
+        </button>
+
+    `;
+
+}
+
+        }
+
+
+        // =========================
+        // ANNOUNCEMENT HTML
+        // =========================
+
+        div.innerHTML = `
+
+            <div class="msg-row">
+
+                <img
+                    src="${
+                        ann.picture ||
+                        'https://static.vecteezy.com/system/resources/previews/055/581/121/non_2x/default-profile-picture-icon-avatar-photo-placeholder-illustration-vector.jpg'
+                    }"
+                    class="profile"
+                >
+
+
+                <div class="msg-content">
+
+                    <div class="msg-header">
+
+                        <div>
+
+                            <div class="name">
+
+                                ${ann.name}
+
+                                ${
+                                    ann.pinned
+                                    ?
+                                    '<span class="pin-icon">📌</span>'
+                                    :
+                                    ''
+                                }
+
+                                ${
+                                    ann.locked
+                                    ?
+                                    '<span class="lock-icon">🔒 Locked</span>'
+                                    :
+                                    ''
+                                }
+
+                            </div>
+
+
+                            <div class="time">
+
+                                ${ann.time}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="msg-text">
+
+                        ${ann.text}
+
+                    </div>
+
+
+                    <div class="announcement-actions">
+
+                        ${actionButtons}
+
+                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+        `;
 
-        <div class="msg-text">
 
-            ${ann.text}
+        container.appendChild(div);
 
-        </div>
-
-        <div class="ann-actions">
-
-${
-!ann.locked
-?
-`
-    <button
-        class="edit-btn"
-        onclick="editAnnouncement(${ann.id})">
-        Edit
-    </button>
-
-    <button
-        class="lock-btn"
-        onclick="toggleLock(${ann.id})">
-        🔒 Lock
-    </button>
-`
-:
-`
-    <span class="locked-label">
-        🔒 Locked
-    </span>
-`
-}
-
-<button
-    class="pin-btn"
-    onclick="togglePin(${ann.id})">
-    ${ann.pinned ? "Unpin" : "Pin"}
-</button>
-
-<button
-    class="delete-btn"
-    onclick="deleteAnnouncement(${ann.id})">
-    Delete
-</button>
-
-</div>
-
-    </div>
-
-</div>
-    `;
-
-    container.appendChild(div);
-  });
+    });
 
 }
 
@@ -5456,6 +5572,8 @@ ${
     loadProfilePicture();
 
     console.log(currentSchool.officers);
+
+    updateAnnouncementPermissions();
 
 }
 
@@ -6108,6 +6226,39 @@ function renderRequests(){
         }
 
     });
+
+}
+
+function isOfficer(member){
+
+    if(!member || !currentSchool){
+        return false;
+    }
+
+    return currentSchool.officers.some(
+        officer => officer.id === member.id
+    );
+
+}
+
+function updateAnnouncementPermissions(){
+
+    const box =
+        document.getElementById("newAnnouncementBox");
+
+    if(!box){
+        return;
+    }
+
+    if(isOfficer(currentMember)){
+
+        box.style.display = "block";
+
+    }else{
+
+        box.style.display = "none";
+
+    }
 
 }
 
